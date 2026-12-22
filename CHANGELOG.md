@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Bound `langchain-mcp-adapters` below 0.2 and `mcp` below 2 to keep fresh installs compatible with LangChain 0.3.
+- Add the documented `-y/--yes` option to `arbiter execute` to skip confirmation.
+- Correct the Quickstart package name to `arbiter-mcp-evals` and document the `council` dashboard command.
+
 ## [0.1.0] - 2025-09-21
 
 ### Added

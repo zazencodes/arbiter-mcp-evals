@@ -68,13 +68,13 @@ uv run arbiter execute arbiter_example_evals.json
 
 ```bash
 # install arbiter globally using pipx (or use uv, as demonstrated above)
-pipx install arbiter
+pipx install arbiter-mcp-evals
 
 # configure claude api key
 export ANTHROPIC_API_KEY=...
 
 # generate and run custom eval suite
-uv run arbiter forge --forge-model "anthropic:claude-sonnet-4-20250514" \
+arbiter forge --forge-model "anthropic:claude-sonnet-4-20250514" \
   --num-tool-evals 15 \
   --num-abstention-evals 4 \
   --repeats 2
@@ -151,6 +151,21 @@ arbiter execute -y my_evals.json
 Combine with verbose mode for detailed traces:
 ```bash
 arbiter execute -y -v my_evals.json
+```
+
+### Review results with Council
+
+Launch the local dashboard for a results JSON file produced by `arbiter execute`:
+
+```bash
+arbiter council eval_20250915_144704.json
+```
+
+Open http://127.0.0.1:8000 in your browser to review the results.
+Use `--host` and `--port` to change the bind address or port:
+
+```bash
+arbiter council eval_20250915_144704.json --host 127.0.0.1 --port 8080
 ```
 
 ## Configuration

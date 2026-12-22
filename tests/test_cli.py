@@ -1,9 +1,37 @@
 import json
+import sys
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
+from arbiter import cli
 from arbiter.cli import create_example_command, run_command
+
+
+@pytest.mark.parametrize(
+    ("arguments", "yes"),
+    [
+        (["-y", "config.json"], True),
+        (["--yes", "config.json"], True),
+        (["config.json", "-y"], True),
+        (["config.json", "--yes"], True),
+        (["config.json"], False),
+    ],
+)
+def test_main_execute_confirmation_flag(monkeypatch, arguments, yes):
+    run = Mock()
+    monkeypatch.setattr(cli, "_run_command", run)
+    monkeypatch.setattr(sys, "argv", ["arbiter", "execute", *arguments])
+
+    cli.main()
+
+    run.assert_called_once_with(
+        Path("config.json"),
+        verbose=False,
+        yes=yes,
+        evaluator_class=cli.MCPEvaluator,
+    )
 
 
 def test_create_example_command_writes_file(tmp_cwd):

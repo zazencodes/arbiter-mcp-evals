@@ -68,13 +68,13 @@ uv run arbiter execute arbiter_example_evals.json
 
 ```bash
 # install arbiter globally using pipx (or use uv, as demonstrated above)
-pipx install arbiter
+pipx install arbiter-mcp-evals
 
 # configure claude api key
 export ANTHROPIC_API_KEY=...
 
 # generate and run custom eval suite
-uv run arbiter forge --forge-model "anthropic:claude-sonnet-4-20250514" \
+arbiter forge --forge-model "anthropic:claude-sonnet-4-20250514" \
   --num-tool-evals 15 \
   --num-abstention-evals 4 \
   --repeats 2
@@ -151,6 +151,47 @@ arbiter execute -y my_evals.json
 Combine with verbose mode for detailed traces:
 ```bash
 arbiter execute -y -v my_evals.json
+```
+
+### Compare evaluation runs
+
+Compare two results JSON files produced by `arbiter execute`:
+
+```bash
+arbiter diff old.json new.json
+arbiter diff old.json new.json --fail-on-regression
+```
+
+The report lists regressions, improvements, and added or removed models and cases.
+Cases are matched by model, exact query text, and whether tool use is expected.
+Repeats are aggregated into pass rates, with pass/attempt counts and percentage-point
+deltas shown for each changed case. Tool-use cases pass when graded `"pass"`;
+abstention cases pass when no tool was used. Model-call errors count as failures,
+including on abstention cases.
+
+Added or removed cases are reported separately, not counted as regressions. If models
+or cases do not overlap, the report warns that no comparison was possible. Identical
+queries with the same tool expectation are grouped together, so keep answers and
+judging settings consistent for meaningful comparisons. This compares observed case
+pass rates, not statistical significance, latency, or cost.
+
+By default, the command exits successfully after reporting differences.
+`--fail-on-regression` exits with status 1 if any matched case's pass rate drops;
+added or removed coverage alone does not fail this check. Unreadable or invalid
+results files always produce an error and exit with status 1. No API calls are made.
+### Review results with Council
+
+Launch the local dashboard for a results JSON file produced by `arbiter execute`:
+
+```bash
+arbiter council eval_20250915_144704.json
+```
+
+Open http://127.0.0.1:8000 in your browser to review the results.
+Use `--host` and `--port` to change the bind address or port:
+
+```bash
+arbiter council eval_20250915_144704.json --host 127.0.0.1 --port 8080
 ```
 
 ## Configuration
